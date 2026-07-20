@@ -12,6 +12,8 @@ import random
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
+import numpy as np
+
 from .estimator import BayesianVarianceEstimator, VarianceEstimate
 
 
@@ -62,11 +64,11 @@ class GameState:
     @property
     def true_sum(self) -> float:
         hidden_sum = sum(c for hand in self.hidden_cards for c in hand)
-        return float(sum(self.community_revealed)) + hidden_sum
+        return float(sum(self.community_revealed) + sum(self.community_remaining) + hidden_sum)
 
     @property
     def n_hidden_remaining(self) -> int:
-        return sum(len(h) for h in self.hidden_cards)
+        return sum(len(h) for h in self.hidden_cards) + len(self.community_remaining)
 
     @property
     def variance_observed(self) -> Optional[float]:
@@ -81,6 +83,7 @@ class GameState:
         """True population variance across all cards (hidden + community)."""
         all_vals = [c for hand in self.hidden_cards for c in hand]
         all_vals += [float(c) for c in self.community_revealed]
+        all_vals += [float(c) for c in self.community_remaining]
         return float(np.var(all_vals, ddof=0))
 
 
@@ -147,7 +150,8 @@ class VarianceGame:
         bid: float, ask: float,
     ) -> Quote:
         """Record a player's variance quote and compute error."""
-        est = self.player_estimate(player_id, state)
+        if bid > ask:
+            raise ValueError("bid must not exceed ask")
         tv = state.true_variance_all_cards
 
         q = Quote(
