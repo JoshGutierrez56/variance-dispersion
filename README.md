@@ -1,23 +1,47 @@
-# variance-dispersion
-> Options Club Session 2 — Variance Trading Game | September 30, 2026
+# Variance Dispersion Card Game
 
-## The Game
-Players quote bid-ask spreads on the **variance** (sum of squared deviations) of a set of cards, not the sum itself. This introduces a new challenge: variance is non-linear, harder to estimate, and more sensitive to outliers than the mean.
+An educational variance-trading game in which players update estimates and quote spreads as community cards are revealed.
 
-Each round, community cards are revealed one by one. Players update their variance estimates using Bayesian updating and quote tighter spreads as uncertainty resolves. The player with the best-calibrated spreads (fewest adverse selections, tightest profitable quotes) wins.
+The package is no longer a placeholder: the syntax errors are fixed, the full-card variance is invariant to reveal order, the estimator is explicitly described as shrinkage rather than an exact conjugate posterior, and tests, CI, and committed results are included.
 
-## Connection to Real Markets
-Variance trading is the foundation of the VIX, variance swaps, and volatility arbitrage. Market makers at Citadel Securities and Jane Street quote variance daily. This session builds intuition for why vol is mean-reverting, why variance buyers and sellers disagree, and how realized vs. implied variance creates profit opportunities.
+## Verified result
 
-## Coming Soon
-- variance_simulator/ package
-- Bayesian variance estimator
-- Realized vs. implied variance P&L
-- Volatility surface visualization
+On the deterministic seed-42 demonstration:
 
-## The Three Sessions
-| Session | Date | Game |
-|---------|------|------|
-| 1 — Vanilla Market Making | Sept 16 | mm-simulator |
-| 2 — Variance Trading | Sept 30 | variance-dispersion (this repo) |
-| 3 — Options Payoff | Oct 14 | greeks-payoffs |
+- true population variance: 18.2449
+- initial estimator uncertainty standard deviation: 11.3137
+- final estimator uncertainty standard deviation: 9.8322
+- final absolute estimation error: 2.6122
+
+This is an educational card simulation, not a VIX, variance-swap, or market-dispersion backtest. The full reveal path is in [`results/`](results/README.md).
+
+## Run it
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+pytest -q
+python scripts/run_demo.py
+```
+
+```python
+from variance_dispersion import GameConfig, VarianceGame
+
+game = VarianceGame(GameConfig(seed=42, prior_mean=16.0))
+state = game.reset()
+game.reveal_card(state)
+print(game.player_estimate(0, state))
+```
+
+## Method
+
+The estimator pools the revealed-card sample variance with a stated prior variance using pseudo-observation strength. Its interval is a transparent educational uncertainty heuristic, not an exact posterior credible interval. Settlement scores quote-mid error against the invariant population variance of every card drawn at reset.
+
+## Limitations
+
+- Small card samples can make the estimate and quoted interval non-monotonic.
+- Cards are independent discrete draws, unlike financial returns.
+- No implied/realized variance risk premium, transaction costs, or volatility surface is modeled.

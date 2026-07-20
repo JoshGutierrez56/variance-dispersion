@@ -1,0 +1,8 @@
+{
+  "data_boundary": "deterministic card-game simulation; not market data",
+  "seed": 42,
+  "true_variance": 18.244898,
+  "initial_uncertainty_std": 11.313708,
+  "final_uncertainty_std": 9.832151,
+  "final_absolute_error": 2.612245
+}
