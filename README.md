@@ -40,6 +40,17 @@ print(game.player_estimate(0, state))
 
 The estimator pools the revealed-card sample variance with a stated prior variance using pseudo-observation strength. Its interval is a transparent educational uncertainty heuristic, not an exact posterior credible interval. Settlement scores quote-mid error against the invariant population variance of every card drawn at reset.
 
+## Real-data upgrade assessment
+
+**Status: feasible only as a substantial new variance-dispersion research branch.**
+
+- Use options surfaces for an index and its constituents with executable bid/ask quotes, expiries, strikes or deltas, open interest, and synchronized underlying prices.
+- Use WRDS CRSP for point-in-time constituent returns and corporate-action handling; use OptionMetrics, ORATS, or the licensed options source for implied variance inputs, subject to the exact entitlement.
+- Construct model-free implied variance consistently, compare it with realized variance over a predeclared horizon, and form vega-neutral index-versus-constituent dispersion positions.
+- Include delta hedging, contract rolls, stale-quote filters, liquidity screens, transaction costs, margin, and an untouched out-of-sample period. Licensed news may be an optional event-conditioning variable, not a substitute for the options surface.
+
+The current card estimator cannot ingest these data without new market conventions, portfolio construction, and execution modules. Its existing results must remain labeled educational.
+
 ## Limitations
 
 - Small card samples can make the estimate and quoted interval non-monotonic.
